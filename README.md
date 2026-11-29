@@ -2,6 +2,8 @@
 
 A pipeline that extracts text from PDFs and images using Tesseract OCR, returning structured JSON output with confidence metrics per word and page. Available as a CLI tool and a REST API.
 
+> Note: Unlike de name of the repository can suggest, this pipeline is not well suited for HTR. Tesseract is pretty good to OCR printed images but pretty bad to HTR or ATR purposes. Yet, it's planned to development another engines to cover this scenario. See more on: [Known Limitations](#known-limitations)
+
 ## What it does
 
 **CLI:** Accepts a directory or file of PDFs/images, runs OCR via pyTesseract, and produces one JSON file per document with extracted text and confidence metrics.
@@ -69,6 +71,7 @@ directory -> path_collector -> dispatcher                                JSON
 - Tesseract — install via package manager
 - PostgreSQL (*required for API only*)
 
+### Linux and MacOS
 ```bash
 # Debian/Ubuntu
 sudo apt install tesseract-ocr
@@ -80,16 +83,26 @@ sudo pacman -S tesseract-ocr
 brew install tesseract
 ```
 
+### Windows
+- Official website: https://tesseract-ocr.github.io/tessdoc/Downloads.html
+- Winget:
+```shell
+# Official community package (recommended)
+winget install -e --id tesseract-ocr.tesseract
+
+# UB Compilation variant
+winget install -e --id UB-Mannheim.TesseractOCR
+```
+
 ## Installation
 
 ```bash
-git clone https://github.com/cristianism0/ocr-pipeline
-cd ocr-pipeline
+git clone https://github.com/cristianism0/witchtr
+cd witchtr
 
-# for uv
+# for uv - base dependencies
 uv sync
-
-# for python
+# for python - base dependencies
 pip install -r requirements/base.txt
 ```
 
@@ -102,7 +115,7 @@ There are 3 groups of requirements inside `requirements/` directory and `pyproje
 | api | `requirements/api.txt` | API dependencies (FastAPI, SQLAlchemy, psycopg2) |
 | dev | `requirements/dev.txt` | All dependencies including dev tools (pytest, ruff) |
 
-For CLI usage, install `base.txt`. For the API, install `api.txt`. For development, install `dev.txt` or use `uv sync --group dev`.
+For CLI usage, install `base.txt`. For the API, install `api.txt`. For development, install `dev.txt` or use `uv sync --group=dev`.
 
 ### API configuration
 
@@ -191,7 +204,7 @@ make build-api
 make run-api
 ```
 
-Or run directly with uvicorn:
+Or run directly with `uvicorn`:
 
 ```bash
 uv run uvicorn api.main:app --host 0.0.0.0 --port 8000
